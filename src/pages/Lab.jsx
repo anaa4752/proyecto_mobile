@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { FlatList, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import PcCard from '../components/PcCard';
 import apiFetch from '../services/apiFetch';
+import FormularioAsignacion from '../components/FormAssignment';
 
 // Opciones del filtro de estatus (en el celular se usan botones en lugar de un select)
 const FILTROS = [
@@ -18,6 +19,8 @@ const Laboratorio = ({ route }) => {
   const [estatus, setEstatus] = useState('TODOS');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [pcSeleccionada, setPcSeleccionada] = useState(null); // abre el modal de asignación
+
 
   const cargarComputadoras = async () => {
     setCargando(true);
@@ -46,6 +49,10 @@ const Laboratorio = ({ route }) => {
   const handleSelectEstatus = (nuevoEstatus) => {
     setEstatus(nuevoEstatus);
   };
+
+  const handleAsignar = (pc) => {
+  setPcSeleccionada(pc);
+};
 
   // Lo que va arriba de la cuadrícula: título, filtros, leyenda y estados de carga/error
   const encabezado = (
@@ -86,6 +93,7 @@ const Laboratorio = ({ route }) => {
   );
 
   return (
+    <>
     <FlatList
       style={estilos.pantalla}
       contentContainerStyle={estilos.contenidoLista}
@@ -94,8 +102,16 @@ const Laboratorio = ({ route }) => {
       numColumns={2}
       columnWrapperStyle={estilos.fila}
       ListHeaderComponent={encabezado}
-      renderItem={({ item }) => <PcCard pc={item} />}
+      renderItem={({ item }) => <PcCard pc={item} handleAsignar={handleAsignar} />}
     />
+    {pcSeleccionada && (
+        <FormularioAsignacion
+          pc={pcSeleccionada}
+          setPcSeleccionada={setPcSeleccionada}
+          recargar={cargarComputadoras}
+        />
+      )}
+    </>
   );
 };
 

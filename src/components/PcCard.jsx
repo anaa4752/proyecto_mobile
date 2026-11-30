@@ -1,10 +1,12 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { useContext } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { AuthContext } from '../context/AuthContext';
+
 
 const ICONOS = { DISPONIBLE: '●', OCUPADA: '■', MANTENIMIENTO: '▲' };
 
-// Igual que el componente Paciente recibe los datos por props
-const PcCard = ({ pc }) => {
-  // Estilos de color según el estatus de las pcs
+const PcCard = ({ pc, handleAsignar }) => {
+  const { usuario } = useContext(AuthContext);
   let colorBorde = estilos.pcDisponible;
   let colorEtiqueta = estilos.estatusDisponible;
   if (pc.estatus === 'OCUPADA') {
@@ -15,11 +17,22 @@ const PcCard = ({ pc }) => {
     colorEtiqueta = estilos.estatusMantenimiento;
   }
 
+  const disponible = pc.estatus === 'DISPONIBLE';
+
   return (
     <View style={[estilos.pc, colorBorde]}>
       <Text style={estilos.pcInventario}>{pc.numeroInventario}</Text>
       <Text style={estilos.pcSpecs}>{pc.especificaciones}</Text>
       <Text style={[estilos.pcEstatus, colorEtiqueta]}>{ICONOS[pc.estatus]} {pc.estatus}</Text>
+      {usuario.rol === 'USER' && (
+        <TouchableOpacity
+          style={disponible ? estilos.btnAsignar : [estilos.btnAsignar, estilos.btnAsignarDeshabilitado]}
+          disabled={!disponible}
+          onPress={() => handleAsignar(pc)}
+        >
+          <Text style={estilos.btnAsignarTexto}>Asignar</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -74,6 +87,20 @@ const estilos = StyleSheet.create({
   estatusMantenimiento: {
     color: '#7A4E00',
     backgroundColor: '#FBF0C9',
+  },
+  btnAsignar: {
+    backgroundColor: '#404F68',
+    borderRadius: 10,
+    paddingVertical: 8,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  btnAsignarTexto: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  btnAsignarDeshabilitado: {
+    backgroundColor: '#B9C1D0',
   },
 });
 

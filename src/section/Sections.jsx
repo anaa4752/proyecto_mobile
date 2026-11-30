@@ -3,11 +3,10 @@ import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { AuthContext } from '../context/AuthContext';
 import Dashboard from '../pages/Dashboard';
-
+import MiSesion from '../pages/MySession';
 
 const Tab = createBottomTabNavigator();
 
-// Botón "Salir" que aparece en el encabezado de todas las pestañas
 const BotonSalir = () => {
   const { cerrarSesion } = useContext(AuthContext);
   return (
@@ -17,7 +16,6 @@ const BotonSalir = () => {
   );
 };
 
-// Nos ayuda a mantener las pestañas correspondientes a cada rol (hace el trabajo de soloAdmin / soloUser)
 const Sections = () => {
   const { usuario } = useContext(AuthContext);
 
@@ -28,7 +26,6 @@ const Sections = () => {
         headerTintColor: '#FFFFFF',
         headerRight: () => <BotonSalir />,
         tabBarActiveTintColor: '#404F68',
-        tabBarStyle: { display: 'none' }
       }}
     >
       <Tab.Screen
@@ -37,10 +34,18 @@ const Sections = () => {
         options={{
           title: 'EDIFICIOS',
           tabBarLabel: 'Laboratorios',
-          tabBarIcon: () => <Text>🏢</Text>,
         }}
       />
-
+        {usuario.rol === 'USER' && (
+          <Tab.Screen
+            name="MiSesion"
+            component={MiSesion}
+            options={{
+              title: 'MI SESIÓN ACTIVA',
+              tabBarLabel: 'Mi sesión',
+            }}
+        />
+      )}
     </Tab.Navigator>
   );
 };
