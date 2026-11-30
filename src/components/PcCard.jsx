@@ -1,0 +1,80 @@
+import { View, Text, StyleSheet } from 'react-native';
+
+const ICONOS = { DISPONIBLE: '●', OCUPADA: '■', MANTENIMIENTO: '▲' };
+
+// Igual que el componente Paciente recibe los datos por props
+const PcCard = ({ pc }) => {
+  // Estilos de color según el estatus de las pcs
+  let colorBorde = estilos.pcDisponible;
+  let colorEtiqueta = estilos.estatusDisponible;
+  if (pc.estatus === 'OCUPADA') {
+    colorBorde = estilos.pcOcupada;
+    colorEtiqueta = estilos.estatusOcupada;
+  } else if (pc.estatus === 'MANTENIMIENTO') {
+    colorBorde = estilos.pcMantenimiento;
+    colorEtiqueta = estilos.estatusMantenimiento;
+  }
+
+  return (
+    <View style={[estilos.pc, colorBorde]}>
+      <Text style={estilos.pcInventario}>{pc.numeroInventario}</Text>
+      <Text style={estilos.pcSpecs}>{pc.especificaciones}</Text>
+      <Text style={[estilos.pcEstatus, colorEtiqueta]}>{ICONOS[pc.estatus]} {pc.estatus}</Text>
+    </View>
+  );
+};
+
+const estilos = StyleSheet.create({
+  pc: {
+    width: '48%',
+    marginBottom: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    borderTopWidth: 6,
+    borderTopColor: '#7A859D',
+    padding: 12,
+    gap: 6,
+    elevation: 3,
+  },
+  pcDisponible: {
+    borderTopColor: '#1F7A52',
+  },
+  pcOcupada: {
+    borderTopColor: '#B83A3A',
+  },
+  pcMantenimiento: {
+    borderTopColor: '#E0A800',
+  },
+  pcInventario: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#404F68',
+  },
+  pcSpecs: {
+    fontSize: 12,
+    color: '#404F68',
+  },
+  pcEstatus: {
+    alignSelf: 'flex-start',
+    fontSize: 11,
+    fontWeight: '700',
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    overflow: 'hidden',
+  },
+  estatusDisponible: {
+    color: '#17613F',
+    backgroundColor: '#E4F1EA',
+  },
+  estatusOcupada: {
+    color: '#962D2D',
+    backgroundColor: '#F8E4E4',
+  },
+  estatusMantenimiento: {
+    color: '#7A4E00',
+    backgroundColor: '#FBF0C9',
+  },
+});
+
+export default PcCard;
