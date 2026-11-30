@@ -3,6 +3,7 @@ import { FlatList, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet }
 import PcCard from '../components/PcCard';
 import FormularioAsignacion from '../components/FormAsignacion';
 import apiFetch from '../services/apiFetch';
+import FormularioAsignacion from '../components/FormAssignment';
 
 // Opciones del filtro de estatus (en el celular se usan botones en lugar de un select)
 const FILTROS = [
@@ -53,7 +54,6 @@ const Laboratorio = ({ route }) => {
     setPcSeleccionada(pc);
   };
 
-  // Lo que va arriba de la cuadrícula: título, filtros, leyenda y estados de carga/error
   const encabezado = (
     <View style={estilos.encabezadoLista}>
       <Text style={estilos.titulo}>LABORATORIO {nombre}</Text>
@@ -103,7 +103,6 @@ const Laboratorio = ({ route }) => {
       ListHeaderComponent={encabezado}
       renderItem={({ item }) => <PcCard pc={item} handleAsignar={handleAsignar} />}
     />
-
     {pcSeleccionada && (
         <FormularioAsignacion
           pc={pcSeleccionada}
