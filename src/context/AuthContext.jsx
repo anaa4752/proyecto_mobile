@@ -4,9 +4,9 @@ import { registrarAlExpirar } from '../services/apiFetch';
 
 // Guarda la sesión del usuario para compartirla con todas las pantallas; separamos la lógica del almacenamiento
 // SecureStore guarda los datos cifrados en el celular (es la versión segura de localStorage)
-export const AuthContext = createContext();
+const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
+const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [usuario, setUsuario] = useState(null);
   // SecureStore es asíncrono: hasta que termina de leer no sabemos si hay sesión guardada
@@ -55,3 +55,5 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+export { AuthContext, AuthProvider };

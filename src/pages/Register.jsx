@@ -1,30 +1,39 @@
-import { useState, useContext } from 'react';
-import { ScrollView, View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
-import { AuthContext } from '../context/AuthContext';
+import { useState } from 'react';
+import { ScrollView, View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
 import apiFetch from '../services/apiFetch';
 
-const Login = ({ navigation }) => {
+const Register = ({ navigation }) => {
+  const [nombre, setNombre] = useState('');
+  const [matricula, setMatricula] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [verPassword, setVerPassword] = useState(false);
+  const [confirmar, setConfirmar] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
-  const { iniciarSesion } = useContext(AuthContext);
 
   const handleSubmit = async () => {
-    //Validacion de que todos los campos esten llenos
-    if (email.trim() === '' || password.trim() === '') {
+    // validación de formulario
+    if (nombre.trim() === '' || matricula.trim() === '' || email.trim() === '' || password.trim() === '' || confirmar.trim() === '') {
       setError('Todos los campos son obligatorios');
+      return;
+    }
+    if (password !== confirmar) {
+      setError('Las contraseñas no coinciden');
       return;
     }
 
     setError('');
-    setCargando(true);
-
-    try {//Llama a la Api para que nos devuelva el token y el usuario que inicio sesion
-      const datos = await apiFetch('/api/auth/login', 'POST', { email: email.trim(), password });
-      // al guardar la sesión, App.js cambia solo a las pantallas principales
-      await iniciarSesion(datos.token, datos.user);
+    setCargando(true); 
+    try {
+      await apiFetch('/api/auth/register', 'POST', {
+        nombre: nombre.trim(),
+        matricula: matricula.trim(),
+        email: email.trim(),
+        password,
+        rol: 'USER',
+      });
+      Alert.alert('Registro', 'Usuario registrado, ya puedes iniciar sesión');
+      navigation.navigate('Login');
     } catch (err) {
       setError(err.message);
     }
@@ -34,7 +43,13 @@ const Login = ({ navigation }) => {
   return (
     <ScrollView contentContainerStyle={estilos.pagina} keyboardShouldPersistTaps="handled">
       <View style={estilos.tarjeta}>
-        <Text style={estilos.titulo}>Inicio de Sesion</Text>
+        <Text style={estilos.titulo}>Crear cuenta</Text>
+
+        <Text style={estilos.etiqueta}>Nombre</Text>
+        <TextInput style={estilos.input} value={nombre} onChangeText={setNombre} />
+
+        <Text style={estilos.etiqueta}>Matrícula</Text>
+        <TextInput style={estilos.input} autoCapitalize="characters" value={matricula} onChangeText={setMatricula} />
 
         <Text style={estilos.etiqueta}>Correo</Text>
         <TextInput
@@ -46,18 +61,10 @@ const Login = ({ navigation }) => {
         />
 
         <Text style={estilos.etiqueta}>Contraseña</Text>
-        <View style={estilos.filaPassword}>
-          <TextInput
-            style={[estilos.input, estilos.inputPassword]}
-            secureTextEntry={!verPassword}
-            autoCapitalize="none"
-            value={password}
-            onChangeText={setPassword}
-          />
-          <TouchableOpacity style={estilos.botonVer} onPress={() => setVerPassword(!verPassword)}>
-            <Text style={estilos.textoVer}>{verPassword ? 'Ocultar' : 'Ver'}</Text>
-          </TouchableOpacity>
-        </View>
+        <TextInput style={estilos.input} secureTextEntry autoCapitalize="none" value={password} onChangeText={setPassword} />
+
+        <Text style={estilos.etiqueta}>Confirmar contraseña</Text>
+        <TextInput style={estilos.input} secureTextEntry autoCapitalize="none" value={confirmar} onChangeText={setConfirmar} />
 
         {error !== '' && <Text style={estilos.mensajeError}>{error}</Text>}
 
@@ -69,14 +76,12 @@ const Login = ({ navigation }) => {
           {cargando ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
-            <Text style={estilos.textoBotonPrincipal}>Iniciar sesión</Text>
+            <Text style={estilos.textoBotonPrincipal}>Registrarse</Text>
           )}
         </TouchableOpacity>
-        {cargando && <Text style={estilos.aviso}>Conectando con el servidor, la primera vez puede tardar hasta un minuto...</Text>}
-
         <Text style={estilos.enlace}>
-          ¿No tienes cuenta?{' '}
-          <Text style={estilos.enlaceTexto} onPress={() => navigation.navigate('Register')}>Regístrate</Text>
+          ¿Ya tienes cuenta?{' '}
+          <Text style={estilos.enlaceTexto} onPress={() => navigation.navigate('Login')}>Inicia sesión</Text>
         </Text>
       </View>
     </ScrollView>
@@ -102,22 +107,6 @@ const estilos = StyleSheet.create({
     fontWeight: '800',
     color: '#404F68',
     marginBottom: 8,
-  },
-  filaPassword: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  inputPassword: {
-    flex: 1,
-  },
-  botonVer: {
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-  },
-  textoVer: {
-    color: '#404F68',
-    fontWeight: '700',
   },
   enlace: {
     textAlign: 'center',
@@ -168,4 +157,4 @@ const estilos = StyleSheet.create({
   },
 });
 
-export default Login;
+export default Register;
