@@ -6,7 +6,6 @@ const ICONOS = { DISPONIBLE: '●', OCUPADA: '■', MANTENIMIENTO: '▲' };
 
 const PcCard = ({ pc, handleAsignar }) => {
   const { usuario } = useContext(AuthContext);
-  // Estilos de color según el estatus de las pcs
   let colorBorde = estilos.pcDisponible;
   let colorEtiqueta = estilos.estatusDisponible;
   if (pc.estatus === 'OCUPADA') {
@@ -16,7 +15,7 @@ const PcCard = ({ pc, handleAsignar }) => {
     colorBorde = estilos.pcMantenimiento;
     colorEtiqueta = estilos.estatusMantenimiento;
   }
-  
+
   const disponible = pc.estatus === 'DISPONIBLE';
 
   return (
@@ -87,6 +86,21 @@ const estilos = StyleSheet.create({
   estatusMantenimiento: {
     color: '#7A4E00',
     backgroundColor: '#FBF0C9',
+  },
+
+  btnAsignar: {
+    backgroundColor: '#404F68',
+    borderRadius: 10,
+    paddingVertical: 8,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  btnAsignarTexto: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  btnAsignarDeshabilitado: {
+    backgroundColor: '#B9C1D0',
   },
 });
 
