@@ -1,7 +1,9 @@
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { AuthContext } from '../context/AuthContext';
-
+import { View, Text, StyleSheet } from 'react-native';
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
 
 const ICONOS = { DISPONIBLE: '●', OCUPADA: '■', MANTENIMIENTO: '▲' };
 
@@ -88,6 +90,7 @@ const estilos = StyleSheet.create({
     color: '#7A4E00',
     backgroundColor: '#FBF0C9',
   },
+
   btnAsignar: {
     backgroundColor: '#404F68',
     borderRadius: 10,
