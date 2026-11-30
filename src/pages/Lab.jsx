@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { FlatList, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import PcCard from '../components/PcCard';
+import FormularioAsignacion from '../components/FormAsignacion';
 import apiFetch from '../services/apiFetch';
 
 // Opciones del filtro de estatus (en el celular se usan botones en lugar de un select)
@@ -11,13 +12,14 @@ const FILTROS = [
   { valor: 'MANTENIMIENTO', nombre: 'Mantenimiento' },
 ];
 
-// C1: cuadrícula de computadoras de UN laboratorio (el nombre llega por route.params)
 const Laboratorio = ({ route }) => {
   const { nombre } = route.params;
   const [computadoras, setComputadoras] = useState([]);
   const [estatus, setEstatus] = useState('TODOS');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [pcSeleccionada, setPcSeleccionada] = useState(null);
+
 
   const cargarComputadoras = async () => {
     setCargando(true);
@@ -45,6 +47,10 @@ const Laboratorio = ({ route }) => {
 
   const handleSelectEstatus = (nuevoEstatus) => {
     setEstatus(nuevoEstatus);
+  };
+
+  const handleAsignar = (pc) => {
+    setPcSeleccionada(pc);
   };
 
   // Lo que va arriba de la cuadrícula: título, filtros, leyenda y estados de carga/error
@@ -86,6 +92,7 @@ const Laboratorio = ({ route }) => {
   );
 
   return (
+    <>
     <FlatList
       style={estilos.pantalla}
       contentContainerStyle={estilos.contenidoLista}
@@ -94,8 +101,17 @@ const Laboratorio = ({ route }) => {
       numColumns={2}
       columnWrapperStyle={estilos.fila}
       ListHeaderComponent={encabezado}
-      renderItem={({ item }) => <PcCard pc={item} />}
+      renderItem={({ item }) => <PcCard pc={item} handleAsignar={handleAsignar} />}
     />
+
+    {pcSeleccionada && (
+        <FormularioAsignacion
+          pc={pcSeleccionada}
+          setPcSeleccionada={setPcSeleccionada}
+          recargar={cargarComputadoras}
+        />
+      )}
+    </>
   );
 };
 

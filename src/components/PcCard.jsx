@@ -1,9 +1,11 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
 
 const ICONOS = { DISPONIBLE: '●', OCUPADA: '■', MANTENIMIENTO: '▲' };
 
-// Igual que el componente Paciente recibe los datos por props
-const PcCard = ({ pc }) => {
+const PcCard = ({ pc, handleAsignar }) => {
+  const { usuario } = useContext(AuthContext);
   // Estilos de color según el estatus de las pcs
   let colorBorde = estilos.pcDisponible;
   let colorEtiqueta = estilos.estatusDisponible;
@@ -14,12 +16,23 @@ const PcCard = ({ pc }) => {
     colorBorde = estilos.pcMantenimiento;
     colorEtiqueta = estilos.estatusMantenimiento;
   }
+  
+  const disponible = pc.estatus === 'DISPONIBLE';
 
   return (
     <View style={[estilos.pc, colorBorde]}>
       <Text style={estilos.pcInventario}>{pc.numeroInventario}</Text>
       <Text style={estilos.pcSpecs}>{pc.especificaciones}</Text>
       <Text style={[estilos.pcEstatus, colorEtiqueta]}>{ICONOS[pc.estatus]} {pc.estatus}</Text>
+      {usuario.rol === 'USER' && (
+        <TouchableOpacity
+          style={disponible ? estilos.btnAsignar : [estilos.btnAsignar, estilos.btnAsignarDeshabilitado]}
+          disabled={!disponible}
+          onPress={() => handleAsignar(pc)}
+        >
+          <Text style={estilos.btnAsignarTexto}>Asignar</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
