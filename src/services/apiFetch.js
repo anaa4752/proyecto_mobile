@@ -44,6 +44,11 @@ const apiFetch = async (endpoint, metodo = 'GET', body = null) => {
   const datos = await respuesta.json().catch(() => ({})); // Si la respuesta no es JSON, devuelve un objeto vacío
 
   if (respuesta.status === 400) {
+    // La API manda en "errors" el detalle de cada campo inválido
+    if (datos.errors && datos.errors.length > 0) {
+      const detalles = datos.errors.map((e) => e.mensaje).join('. ');
+      throw new Error(detalles);
+    }
     throw new Error(datos.message || 'Error en la solicitud');
   }
 
